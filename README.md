@@ -27,6 +27,11 @@ database user `postgres` / `root`, a development-only JWT secret, and uploads ke
 in `local-uploads\` (BE-30), so photos work without R2. Flyway applies any new migration on
 start; it warns that PostgreSQL 18 is newer than it was tested on, which is harmless here.
 
+To sign in on the product owner's dev database: `admin@test.com` and its copies
+`admin1@test.com` … `admin10@test.com` (added 15 Nov 2026 straight into the database), all
+password `123456`, the ADMIN role with no scope, at `BLITZ_BDG`. With no scope they can't
+grant one (BE-31): use the HQ super admin for that. They exist only in that database.
+
 To override a default for one run, set it first in the same PowerShell window:
 
 ```powershell
