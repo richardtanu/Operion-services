@@ -31,8 +31,9 @@ To sign in on the product owner's dev database: `admin@test.com` and its copies
 `admin1@test.com` … `admin10@test.com` (added 15 Nov 2026 straight into the database), all
 password `123456`, the ADMIN role with no scope, at `BLITZ_BDG`. With no scope they can't
 grant one (BE-31): use the HQ super admin for that. For the store Owner's side, `owner@test.com`
-("Test Owner", added 15 Nov 2026 the same way): same password, the OPERATOR role with OWNER
-scope at `BLITZ_BDG`. They exist only in that database.
+("Test Owner") and `owner1@test.com` … `owner10@test.com` ("Test Owner 1" … "Test Owner 10"),
+added 15 Nov 2026 the same way: same password, the OPERATOR role with OWNER scope at
+`BLITZ_BDG`. They exist only in that database.
 
 To override a default for one run, set it first in the same PowerShell window:
 
