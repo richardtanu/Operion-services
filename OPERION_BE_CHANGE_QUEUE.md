@@ -24,7 +24,7 @@ for a store). **BE-15 open, 16 Oct 2026** (PR cancel: who, reason, notification)
 **BE-22 done, 22 Oct 2026** (automatic status changes name what triggered them).
 **BE-19 done, 23 Oct 2026** (expense claims, paid by store or me). **BE-23 open** (file uploads on Cloudflare R2). **BE-30 done, 29 Oct 2026** (uploads without R2: files on this server's disk for local testing). **BE-24 done, 22 Oct 2026** (store approval alerts stay in the store; HQ not told).
 **BE-19 ready to build, 23 Oct 2026** (screen record PROC-10 written). **Module 2 inventory complete, 23 Oct 2026** (`screens/02-inventory-stock.md`): **BE-25 open** (who changes stock and item data), **BE-26 done, 23 Oct 2026** (store on every inventory row, item history, consumables in "used today"), **BE-27 done, 23 Oct 2026** (one definition of "low"; tell the Store Manager).
-**BE-25 done, 23 Oct 2026** (who changes stock and item data). **BE-28 done, 23 Oct 2026** (HQ sets the price of what it sells; stores stop typing it). **BE-25 grows, 23 Oct 2026** (a Store Manager may link their own item to HQ's catalog; only HQ changes or removes a link). **BE-29 open, 23 Oct 2026** (one category list, owned by HQ; build before go-live). **BE-29 done, 30 Oct 2026** (one list at the root; only HQ admins change it; V16 moved every store item onto HQ's rows). Every queued task is now done. **BE-31 done, 30 Oct 2026** (an Admin grants scope only up to their own stored scope, never to themself). **BE-32 done, 30 Oct 2026** (anyone signed in changes their own password: `PATCH /auth/password`). **BE-33 done, 30 Oct 2026** (switch off a user who has left: out at once, not counted, no alerts; `GET /users`). **BE-34 done, 30 Oct 2026** (a store's Owner manages the store's own people, up to Manager). **BE-35 done, 30 Oct 2026** ("low" if either rule says so: the minimum counts with usage data too). Defaults confirmed 30 Oct: the PRA-created alert stays with the store's Procurement staff (HQ reads every store's limits), and BE-19's receipt rule and one "other expenses" line stand. **BE-36 done, 30 Oct 2026** (reset a forgotten password; the person must change it; a change or reset signs out older sessions; 8+ characters for new users). **BE-37 done, 30 Oct 2026** (maintenance needs a Manager or a Technician; no token answers 401). **BE-38 done, 30 Oct 2026** (store settings: the Owner sets target days and maintenance thresholds; a store without settings uses the defaults). **BE-39 done, 30 Oct 2026** (a purchase's receipt as photos, seen by Owner+ and the buyer). BE-37's rule confirmed 30 Oct. **BE-40 done, 30 Oct 2026** (a purchase paid with your own money needs a receipt photo; a store can open a photo HQ attached for it). **BE-41 done, 30 Oct 2026** (Accounting reads every amount the Owner reads and acts on none; `GET /procurement/cashflow` lists money out by the day it moved).
+**BE-25 done, 23 Oct 2026** (who changes stock and item data). **BE-28 done, 23 Oct 2026** (HQ sets the price of what it sells; stores stop typing it). **BE-25 grows, 23 Oct 2026** (a Store Manager may link their own item to HQ's catalog; only HQ changes or removes a link). **BE-29 open, 23 Oct 2026** (one category list, owned by HQ; build before go-live). **BE-29 done, 30 Oct 2026** (one list at the root; only HQ admins change it; V16 moved every store item onto HQ's rows). Every queued task is now done. **BE-31 done, 30 Oct 2026** (an Admin grants scope only up to their own stored scope, never to themself). **BE-32 done, 30 Oct 2026** (anyone signed in changes their own password: `PATCH /auth/password`). **BE-33 done, 30 Oct 2026** (switch off a user who has left: out at once, not counted, no alerts; `GET /users`). **BE-34 done, 30 Oct 2026** (a store's Owner manages the store's own people, up to Manager). **BE-35 done, 30 Oct 2026** ("low" if either rule says so: the minimum counts with usage data too). Defaults confirmed 30 Oct: the PRA-created alert stays with the store's Procurement staff (HQ reads every store's limits), and BE-19's receipt rule and one "other expenses" line stand. **BE-36 done, 30 Oct 2026** (reset a forgotten password; the person must change it; a change or reset signs out older sessions; 8+ characters for new users). **BE-37 done, 30 Oct 2026** (maintenance needs a Manager or a Technician; no token answers 401). **BE-38 done, 30 Oct 2026** (store settings: the Owner sets target days and maintenance thresholds; a store without settings uses the defaults). **BE-39 done, 30 Oct 2026** (a purchase's receipt as photos, seen by Owner+ and the buyer). BE-37's rule confirmed 30 Oct. **BE-40 done, 30 Oct 2026** (a purchase paid with your own money needs a receipt photo; a store can open a photo HQ attached for it). **BE-41 done, 30 Oct 2026** (Accounting reads every amount the Owner reads and acts on none; `GET /procurement/cashflow` lists money out by the day it moved). **BE-42 built, 10 Dec 2026, on its own branch** (`feature/be-42-limit-cancel-reverts-requests`, not merged into `main` yet: cancelling a spending limit puts its requests back to APPROVED unless something was bought against it).
 
 ---
 
@@ -3376,6 +3376,68 @@ after `to` → 400; Owner and Accounting 200, Store Manager and Operator 403; Ac
 a purchase's total, spending, the activity log and expense amounts, and gets 403 marking a
 pay-back or rejecting. All 4 fail against the old code. Full suite 221/221. Postman:
 `procurement-cashflow` (folder SPENDING).
+
+---
+
+## BE-42 — Cancelling a spending limit puts its requests back to APPROVED
+
+**Status: BUILT, 10 Dec 2026, on `feature/be-42-limit-cancel-reverts-requests`; not merged
+into `main`** (the product owner keeps `main` as it is for now). Found 15 Nov 2026 while
+explaining APPROVED vs AUTHORIZED for the status page; the product owner answered the
+suggestion with "execute".
+
+### Why
+
+`[C]` `PurchaseRequestAuthorizationService.cancel` set the PRA to CANCELLED and touched
+nothing else. Its requests stayed AUTHORIZED, and from AUTHORIZED a request can't move:
+cancel accepts only PENDING or APPROVED (BE-15), a new PRA and an order to HQ both need
+APPROVED, and purchases against a cancelled PRA are refused. The only way on was a new
+request. Cancelling an order to HQ already does the right thing
+(`PurchaseOrderService.cancel`: ORDERED → APPROVED, unlinked, a history row). `[V]` No
+request in the dev database was stuck this way on 15 Nov.
+
+### Task
+
+1. Cancelling a PRA puts each of its AUTHORIZED requests back to APPROVED, unlinks it
+   from the PRA, and writes a history row (AUTHORIZED → APPROVED, `changedBy` the person
+   cancelling, reason "Reverted: its spending limit was cancelled"), as a PO cancel does.
+2. **Unless something was bought against the limit**: any APPROVED or PENDING_APPROVAL
+   purchase on it. A purchase records a buy that already happened (DL-08), including one
+   waiting for the Owner, so putting the request back would let the same need be bought
+   twice. Then the requests stay AUTHORIZED, as before. A rejected (FAILED) purchase
+   doesn't count; a corrected (SUPERSEDED) one is replaced by its correction, which counts
+   by its own status. The product owner's answer said "nothing approved"; counting the
+   waiting purchase too is the stricter reading of the same reason.
+3. No notification, matching the PO cancel's revert. No new enum values, so no migration
+   (the PR history CHECK has allowed both statuses since V3).
+
+### Tests
+
+`LimitCancelRevertsRequestsTest` (3), every purchase at conversionFactor 6 (rule 2): two
+requests on one limit, a purchase logged and then rejected, the limit cancelled → both
+requests APPROVED, the limit lists no requests, the history row names the Owner with the
+reason; one request then gets a new limit and the other is cancelled. An approved purchase
+on the limit → the request stays AUTHORIZED with no revert row. A purchase waiting for the
+Owner → stays AUTHORIZED.
+
+### Client follow-up (mobile repo)
+
+Probably none: a cancelled limit's requests now come back as APPROVED. `[?]` Not checked
+in the app: confirm on the phone that such a request offers the approved-request actions
+again (set limits, order from HQ, cancel).
+
+### What was done
+
+As written. `PurchaseRequestAuthorizationService.cancel` and
+`RealisasiRepository.existsByPurchaseRequestAuthorizationIdAndStatusIn`. Mutation checks:
+never reverting (the old behaviour) fails the first test; always reverting fails the
+other two; counting only APPROVED purchases fails the waiting-purchase test. Full suite
+224/224. Postman:
+`purchase-authorization-cancel` description (both collections).
+
+**Known limit** `[C]`: a purchase still waiting for the Owner can be approved or rejected
+after its limit is cancelled (`approveEscalated` and `reject` don't check the PRA). If
+it's rejected, the requests stay AUTHORIZED although nothing was bought in the end.
 
 ---
 

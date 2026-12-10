@@ -3089,7 +3089,7 @@
                                                                                    }
                                                                                ]
                                                               },
-                                                      "description":  "OWNER+ (BE-17). New purchases against a cancelled limit are refused (400). Its requests stay AUTHORIZED."
+                                                      "description":  "OWNER+ (BE-17). New purchases against a cancelled limit are refused (400). BE-42: its requests go back to APPROVED (they can get a new limit, go on an order to HQ or be cancelled), unless something was bought against the limit, meaning an APPROVED or PENDING_APPROVAL purchase: then they stay AUTHORIZED, so the same need is not bought twice."
                                                   },
                                       "response":  [
 

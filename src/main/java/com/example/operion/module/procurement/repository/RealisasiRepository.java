@@ -49,4 +49,8 @@ public interface RealisasiRepository extends JpaRepository<Realisasi, UUID> {
 
     List<Realisasi> findByPurchaseRequestAuthorizationIdAndStatus(
             UUID purchaseRequestAuthorizationId, RealisasiStatus status);
+
+    /** BE-42: has anything in these statuses been bought against this limit? */
+    boolean existsByPurchaseRequestAuthorizationIdAndStatusIn(
+            UUID purchaseRequestAuthorizationId, Collection<RealisasiStatus> statuses);
 }

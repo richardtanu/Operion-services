@@ -38,6 +38,7 @@ import com.example.operion.module.procurement.repository.PurchaseRequestAuthoriz
 import com.example.operion.module.procurement.repository.PurchaseRequestRepository;
 import com.example.operion.module.procurement.repository.PurchaseRequestStatusHistoryRepository;
 import com.example.operion.module.procurement.repository.RealisasiItemRepository;
+import com.example.operion.module.procurement.repository.RealisasiRepository;
 import com.example.operion.module.tenant.entity.Tenant;
 import com.example.operion.module.tenant.repository.TenantRepository;
 import com.example.operion.module.tenant.service.TenantHierarchyService;
@@ -58,6 +59,8 @@ public class PurchaseRequestAuthorizationService {
     private final PurchaseRequestRepository purchaseRequestRepository;
 
     private final RealisasiItemRepository realisasiItemRepository;
+
+    private final RealisasiRepository realisasiRepository;
 
     private final PartRepository partRepository;
 
@@ -148,6 +151,19 @@ public class PurchaseRequestAuthorizationService {
         return map(pra);
     }
 
+    /**
+     * BE-42: cancelling a limit puts its requests back to APPROVED, as
+     * cancelling an order to HQ does ({@code PurchaseOrderService.cancel}),
+     * so the Owner can set a new limit or order from HQ without a new
+     * request. Before, they stayed AUTHORIZED for good: not cancellable, not
+     * authorizable, not orderable.
+     *
+     * Only when nothing was bought against the limit. An APPROVED or
+     * PENDING_APPROVAL purchase records a buy that already happened (DL-08),
+     * so its requests stay AUTHORIZED and the same need can't be bought
+     * twice. Rejected (FAILED) and corrected (SUPERSEDED) purchases don't
+     * count; a correction is itself a purchase in one of the other statuses.
+     */
     @Transactional
     public PurchaseRequestAuthorizationResponse cancel(UUID id) {
 
@@ -160,14 +176,45 @@ public class PurchaseRequestAuthorizationService {
             throw new RuntimeException("Purchase request authorization is already cancelled.");
         }
 
+        User caller = currentUser();
+
         PurchaseRequestAuthorizationStatus previous = pra.getStatus();
         pra.setStatus(PurchaseRequestAuthorizationStatus.CANCELLED);
         pra = repository.save(pra);
 
-        writeHistory(pra, previous, PurchaseRequestAuthorizationStatus.CANCELLED, currentUser(), null);
+        writeHistory(pra, previous, PurchaseRequestAuthorizationStatus.CANCELLED, caller, null);
+
+        boolean boughtAgainst = realisasiRepository.existsByPurchaseRequestAuthorizationIdAndStatusIn(
+                pra.getId(), BOUGHT);
+
+        if (!boughtAgainst) {
+
+            for (PurchaseRequest pr : purchaseRequestRepository.findByPurchaseRequestAuthorizationId(pra.getId())) {
+
+                if (pr.getStatus() != PurchaseRequestStatus.AUTHORIZED) {
+                    continue;
+                }
+
+                pr.setPurchaseRequestAuthorization(null);
+                pr.setStatus(PurchaseRequestStatus.APPROVED);
+                purchaseRequestRepository.save(pr);
+
+                purchaseRequestHistoryRepository.save(PurchaseRequestStatusHistory.builder()
+                        .purchaseRequest(pr)
+                        .previousStatus(PurchaseRequestStatus.AUTHORIZED)
+                        .newStatus(PurchaseRequestStatus.APPROVED)
+                        .changedBy(caller)
+                        .reason("Reverted: its spending limit was cancelled")
+                        .build());
+            }
+        }
 
         return map(pra);
     }
+
+    /** BE-42: purchases that mean the limit was bought against. */
+    private static final List<RealisasiStatus> BOUGHT =
+            List.of(RealisasiStatus.APPROVED, RealisasiStatus.PENDING_APPROVAL);
 
     public List<PurchaseRequestAuthorizationResponse> getAll() {
 
