@@ -614,6 +614,42 @@
                                       "response":  [
 
                                                    ]
+                                  },
+                                  {
+                                      "name":  "service-event-get-by-work-order",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/service-events/work-order/:workOrderId",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "service-events",
+                                                                               "work-order",
+                                                                               ":workOrderId"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "workOrderId",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "The service events logged on one work order. cost is null below OWNER except for ACCOUNTING (BE-13, BE-41)."
+                                                  },
+                                      "response":  [
+
+                                                   ]
                                   }
                               ]
                  },
@@ -1311,6 +1347,36 @@
                                       "response":  [
 
                                                    ]
+                                  },
+                                  {
+                                      "name":  "analytics-consumable-performance",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/analytics/consumables/performance",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "analytics",
+                                                                               "consumables",
+                                                                               "performance"
+                                                                           ]
+                                                              },
+                                                      "description":  "Consumable performance analytics."
+                                                  },
+                                      "response":  [
+
+                                                   ]
                                   }
                               ]
                  },
@@ -1477,6 +1543,42 @@
                                                                            ],
                                                                   "port":  "8080"
                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "maintenance-evaluate-unit",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/maintenance/evaluate/:unitId",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "maintenance",
+                                                                               "evaluate",
+                                                                               ":unitId"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "unitId",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "Run the nightly unit check for one unit now. MANAGER+ or the TECHNICIAN role (BE-37)."
                                                   },
                                       "response":  [
 
@@ -2061,6 +2163,41 @@
                                       "response":  [
 
                                                    ]
+                                  },
+                                  {
+                                      "name":  "burn-rate-get-by-part",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/burn-rate/:partId",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "burn-rate",
+                                                                               ":partId"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "partId",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "One item\u0027s burn rate and days of cover, using its own store\u0027s settings (BE-26, BE-38)."
+                                                  },
+                                      "response":  [
+
+                                                   ]
                                   }
                               ]
                  },
@@ -2164,14 +2301,44 @@
                                                       "method":  "PUT",
                                                       "header":  [
                                                                      {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
                                                                          "key":  "Authorization",
                                                                          "value":  "Bearer {{bearerToken}}",
                                                                          "type":  "text"
                                                                      }
                                                                  ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\r\n  \"name\": \"Gas\",\r\n  \"description\": \"Green gas and CO2\",\r\n  \"consumable\": true\r\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
                                                       "url":  {
-                                                                  "raw":  ""
-                                                              }
+                                                                  "raw":  "http://localhost:8080/part-categories/:id",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "part-categories",
+                                                                               ":id"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "id",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "Rename or re-flag one of HQ\u0027s categories. HQ catalog admins only, signed in at HQ (BE-29). Answers the category itself, not wrapped in success/data."
                                                   },
                                       "response":  [
 
@@ -2382,6 +2549,35 @@
                                                                                ],
                                                                   "port":  "8080"
                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "part-type-seed",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/part-types/seed",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "part-types",
+                                                                               "seed"
+                                                                           ]
+                                                              },
+                                                      "description":  "Add HQ\u0027s default part types. HQ catalog admins only, signed in at HQ (BE-29)."
                                                   },
                                       "response":  [
 
@@ -2712,6 +2908,188 @@
                                                                                ]
                                                               },
                                                       "description":  "BE-15. Reason required. PENDING: the requester or OWNER+. APPROVED: OWNER+ only. The requester is notified unless they cancelled it themselves."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "PURCHASE AUTHORIZATION",
+                     "item":  [
+                                  {
+                                      "name":  "purchase-authorization-create",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\r\n  \"purchaseRequestIds\": [\":prId\"],\r\n  \"items\": [\r\n    {\r\n      \"partId\": \":partId\",\r\n      \"authorizedQty\": 12,\r\n      \"maxValue\": 660000\r\n    }\r\n  ]\r\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/purchase-authorizations",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "purchase-authorizations"
+                                                                           ]
+                                                              },
+                                                      "description":  "Set spending limits (PRA). Creating it is the authorization: there is no approve step. OWNER+, on your own store only (BE-17); HQ does not set a store\u0027s limits. Every linked request must be APPROVED, and they all turn AUTHORIZED. Per line: authorizedQty in stock units (12 cans = 2 pakets of 6) and maxValue; there is no overall cap. The requester is told (authorized) and so are the store\u0027s PROCUREMENT users (ready to buy against), never about their own action."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "purchase-authorization-get-all",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/purchase-authorizations",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "purchase-authorizations"
+                                                                           ]
+                                                              },
+                                                      "description":  "Every limit in your tree. Per line: authorizedQty and maxValue (always shown: it is the buyer\u0027s limit), purchasedQty and remainingQty in stock units, counting APPROVED purchases only; purchasedValue and remainingValue for OWNER+ and ACCOUNTING only, null otherwise (BE-13, BE-41). Rows carry tenantId and tenantName (BE-26)."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "purchase-authorization-get-by-id",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/purchase-authorizations/:id",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "purchase-authorizations",
+                                                                               ":id"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "id",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "One limit of your own store, with the same per-line figures as the list and the ids of the requests it covers."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "purchase-authorization-history",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/purchase-authorizations/:id/history",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "purchase-authorizations",
+                                                                               ":id",
+                                                                               "history"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "id",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "Its status changes: ACTIVE when set, then PARTIALLY_FULFILLED and FULFILLED by themselves as purchases are approved, rejected or corrected (actorKind AUTOMATIC, naming whose action caused it, BE-22), or CANCELLED."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "purchase-authorization-cancel",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/purchase-authorizations/:id/cancel",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "purchase-authorizations",
+                                                                               ":id",
+                                                                               "cancel"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "id",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "OWNER+ (BE-17). New purchases against a cancelled limit are refused (400). Its requests stay AUTHORIZED."
                                                   },
                                       "response":  [
 
@@ -3203,6 +3581,42 @@
                                       "response":  [
 
                                                    ]
+                                  },
+                                  {
+                                      "name":  "goods-receipt-get-by-realisasi",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/goods-receipts/realisasi/:realisasiId",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "goods-receipts",
+                                                                               "realisasi",
+                                                                               ":realisasiId"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "realisasiId",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "The goods receipts of one purchase (buy elsewhere)."
+                                                  },
+                                      "response":  [
+
+                                                   ]
                                   }
                               ]
                  },
@@ -3349,6 +3763,81 @@
                                                                                ],
                                                                   "port":  "8080"
                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "BARCODE BLOCKS",
+                     "item":  [
+                                  {
+                                      "name":  "barcode-block-issue",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\r\n  \"deviceId\": \"store-phone-1\",\r\n  \"blockSize\": 500\r\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/barcode-blocks",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "barcode-blocks"
+                                                                           ]
+                                                              },
+                                                      "description":  "Reserve a block of barcode numbers for one device, for scanning while offline (DL-06). It only reserves the numbers: turning them into part instances later is not built. blockSize 1 to 5000, optional."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "barcode-block-list",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/barcode-blocks",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "barcode-blocks"
+                                                                           ]
+                                                              },
+                                                      "description":  "The blocks issued in your tree, newest first."
                                                   },
                                       "response":  [
 
@@ -3738,6 +4227,133 @@
                               ]
                  },
                  {
+                     "name":  "NOTIFICATIONS",
+                     "item":  [
+                                  {
+                                      "name":  "notifications-list",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/notifications",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "notifications"
+                                                                           ]
+                                                              },
+                                                      "description":  "Your own notifications."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "notifications-unread-count",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/notifications/unread-count",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "notifications",
+                                                                               "unread-count"
+                                                                           ]
+                                                              },
+                                                      "description":  "How many of yours are unread."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "notification-mark-read",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/notifications/:id/read",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "notifications",
+                                                                               ":id",
+                                                                               "read"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "id",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "Mark one of yours as read."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "notifications-mark-all-read",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/notifications/read-all",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "notifications",
+                                                                               "read-all"
+                                                                           ]
+                                                              },
+                                                      "description":  "Mark all of yours as read."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
                      "name":  "UPLOADS",
                      "item":  [
                                   {
@@ -4024,6 +4640,213 @@
                                                                            ]
                                                               },
                                                       "description":  "Buy elsewhere. MANAGER+ or PROCUREMENT (BE-17). BE-21: sellerName = where it was bought (free text). Items stores must buy from HQ are refused (400) unless supplierId is HQ\u0027s franchise-centre supplier (an urgent buy paid at HQ). BE-39: receipt photos go in receiptUploadIds (a list of upload ids, purpose PURCHASE_RECEIPT, uploaded by you via upload-create); a wrong one answers 400 and nothing is saved. The response lists them to Owner+ and to you; null for anyone else. attachments stays for a marketplace link. BE-40: paymentMethod PERSONAL_REIMBURSABLE needs at least one receipt photo (400 otherwise); a correction may rely on the original\u0027s."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "realisasi-get-by-id",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/realisasi/:id",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "realisasi",
+                                                                               ":id"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "id",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "One purchase of your own store. Money is null below OWNER except for ACCOUNTING (BE-41) and for the person owed on their own PERSONAL_REIMBURSABLE purchase (BE-18). receiptUploadIds: OWNER+, ACCOUNTING and whoever logged it, null for anyone else (BE-39)."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "realisasi-history",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/realisasi/:id/history",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "realisasi",
+                                                                               ":id",
+                                                                               "history"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "id",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "Its status changes, each with who made it (actorKind USER / AUTOMATIC / NOT_RECORDED, BE-22) and the reason where there is one."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "realisasi-approve",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/realisasi/:id/approve",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "realisasi",
+                                                                               ":id",
+                                                                               "approve"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "id",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "Approve an over-limit purchase: PENDING_APPROVAL to APPROVED. OWNER+. The limit\u0027s status updates by itself."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "realisasi-reject",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\r\n  \"reason\": \"Seller cancelled the order\"\r\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/realisasi/:id/reject",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "realisasi",
+                                                                               ":id",
+                                                                               "reject"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "id",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "Reject a purchase: PENDING_APPROVAL or APPROVED to FAILED. OWNER+, reason required (BE-17). Rejecting an approved purchase frees its share of the limit again. A rejected own-money purchase is still owed (BE-18)."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "realisasi-supersede",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "type":  "text"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{bearerToken}}",
+                                                                         "type":  "text"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\r\n  \"reason\": \"The shipping cost was typed wrong\",\r\n  \"correction\": {\r\n    \"purchaseRequestAuthorizationId\": \":praId\",\r\n    \"externalOrderRef\": \"SHP-2026-000123\",\r\n    \"sellerName\": \"Shopee · Toko Airsoft Jaya\",\r\n    \"paymentMethod\": \"COMPANY_ACCOUNT\",\r\n    \"subtotal\": 660000,\r\n    \"shipping\": 18000,\r\n    \"attachments\": \"https://example.com/receipt.pdf\",\r\n    \"items\": [\r\n      {\r\n        \"purchaseRequestAuthorizationItemId\": \":praItemId\",\r\n        \"partId\": \":partId\",\r\n        \"purchaseUom\": \"paket\",\r\n        \"conversionFactor\": 6,\r\n        \"purchasedQty\": 2,\r\n        \"actualUnitPrice\": 330000\r\n      }\r\n    ]\r\n  }\r\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "http://localhost:8080/realisasi/:id/supersede",
+                                                                  "protocol":  "http",
+                                                                  "host":  [
+                                                                               "localhost"
+                                                                           ],
+                                                                  "port":  "8080",
+                                                                  "path":  [
+                                                                               "realisasi",
+                                                                               ":id",
+                                                                               "supersede"
+                                                                           ],
+                                                                  "variable":  [
+                                                                                   {
+                                                                                       "key":  "id",
+                                                                                       "value":  ""
+                                                                                   }
+                                                                               ]
+                                                              },
+                                                      "description":  "Correct a purchase. Its creator or OWNER+; only a PENDING_APPROVAL or APPROVED original (BE-17). The correction is a new purchase that runs every check again; the original turns SUPERSEDED and nothing is overwritten. Reason required. BE-40: an own-money correction may rely on the receipt photos of what it corrects."
                                                   },
                                       "response":  [
 
