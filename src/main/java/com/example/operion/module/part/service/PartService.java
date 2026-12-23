@@ -35,6 +35,9 @@ import com.example.operion.module.tenant.repository.TenantRepository;
 import com.example.operion.module.tenant.service.TenantHierarchyService;
 import com.example.operion.module.unitpart.enums.UnitPartStatus;
 import com.example.operion.module.unitpart.repository.AirsoftUnitPartRepository;
+import com.example.operion.module.upload.entity.Upload;
+import com.example.operion.module.upload.enums.UploadPurpose;
+import com.example.operion.module.upload.service.UploadService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +59,11 @@ public class PartService {
         private final TenantHierarchyService tenantHierarchyService;
 
         private final HqCatalogService hqCatalogService;
+
+        private final UploadService uploadService;
+
+        /** BE-44: an item's photos are uploads attached as ("PART", item id); the latest is shown. */
+        public static final String PHOTO_ATTACHED_TYPE = "PART";
 
         public PartResponse create(CreatePartRequest request) {
 
@@ -146,9 +154,12 @@ public class PartService {
 
                 List<UUID> tenantIds = tenantHierarchyService.readScope(tenantId);
 
-                return repository.findByTenantIdInAndActiveTrue(tenantIds)
-                                .stream()
-                                .map(this::map)
+                List<Part> parts = repository.findByTenantIdInAndActiveTrue(tenantIds);
+
+                Map<UUID, UUID> photos = photosOf(parts);
+
+                return parts.stream()
+                                .map(part -> map(part, photos))
                                 .toList();
         }
 
@@ -160,6 +171,8 @@ public class PartService {
                 List<UUID> tenantIds = tenantHierarchyService.getEffectiveTenantIds(tenantId);
 
                 List<Part> parts = repository.findByTenantIdInAndActiveTrue(tenantIds);
+
+                Map<UUID, UUID> photos = photosOf(parts);
 
                 Map<UUID, List<Part>> byCategoryId = parts.stream()
                                 .collect(Collectors.groupingBy(
@@ -176,7 +189,7 @@ public class PartService {
                                         return PartsByCategoryResponse.builder()
                                                         .categoryId(category.getId())
                                                         .categoryName(category.getName())
-                                                        .parts(group.stream().map(this::map).toList())
+                                                        .parts(group.stream().map(part -> map(part, photos)).toList())
                                                         .build();
                                 })
                                 .sorted(Comparator.comparing(
@@ -185,7 +198,57 @@ public class PartService {
                                 .toList();
         }
 
+        /**
+         * BE-44: give an item its photo (the brief's one per part in the
+         * catalogue). Who: as for editing the item (Manager+ or an ADMIN), on an
+         * item of the caller's own store. The upload must be the caller's own,
+         * not attached yet, made with purpose PART_PHOTO, and an image. A newer
+         * photo replaces the one shown; older ones stay attached.
+         */
+        @Transactional
+        public PartResponse setPhoto(UUID partId, UUID uploadId) {
+
+                requireItemEditor();
+
+                if (uploadId == null) {
+                        throw new RuntimeException("Upload is required");
+                }
+
+                UUID tenantId = UUID.fromString(
+                                TenantContext.getTenantId());
+
+                Part part = repository
+                                .findByIdAndTenantId(partId, tenantId)
+                                .orElseThrow(() -> new RuntimeException("Part not found"));
+
+                Upload upload = uploadService.attach(
+                                uploadId,
+                                UploadPurpose.PART_PHOTO,
+                                PHOTO_ATTACHED_TYPE,
+                                part.getId());
+
+                if (upload.getContentType() == null || !upload.getContentType().startsWith("image/")) {
+                        throw new RuntimeException("An item's photo must be an image: JPEG, PNG or WebP");
+                }
+
+                // attach clears the persistence context (its conditional UPDATE),
+                // so read the item again before mapping its lazy category and type
+                return map(repository.findByIdAndTenantId(partId, tenantId).orElseThrow());
+        }
+
+        private Map<UUID, UUID> photosOf(List<Part> parts) {
+
+                return uploadService.latestAttachedIds(
+                                PHOTO_ATTACHED_TYPE,
+                                parts.stream().map(Part::getId).toList());
+        }
+
         private PartResponse map(Part part) {
+
+                return map(part, photosOf(List.of(part)));
+        }
+
+        private PartResponse map(Part part, Map<UUID, UUID> photos) {
 
                 PartCategory category = part.getCategory();
                 PartType partType = part.getPartType();
@@ -216,6 +279,7 @@ public class PartService {
                                 .tenantId(part.getTenant().getId())
                                 .tenantName(part.getTenant().getName())
                                 .hqPrice(hqCatalogService.canSeeHqPrice() ? hqCatalogService.hqPriceOf(part) : null)
+                                .photoUploadId(photos.get(part.getId()))
                                 .build();
         }
 

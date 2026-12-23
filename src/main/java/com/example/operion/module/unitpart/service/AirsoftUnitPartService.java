@@ -26,6 +26,8 @@ import com.example.operion.module.maintenance.service.MaintenancePolicyService;
 import com.example.operion.module.maintenance.service.PartLifeRule;
 import com.example.operion.module.part.entity.Part;
 import com.example.operion.module.part.repository.PartRepository;
+import com.example.operion.module.part.service.PartService;
+import com.example.operion.module.upload.service.UploadService;
 import com.example.operion.module.parthistory.entity.PartConditionHistory;
 import com.example.operion.module.parthistory.repository.PartConditionHistoryRepository;
 import com.example.operion.module.partinstance.entity.PartInstance;
@@ -90,6 +92,8 @@ public class AirsoftUnitPartService {
         private final TenantHierarchyService tenantHierarchyService;
 
         private final MaintenancePolicyService maintenancePolicyService;
+
+        private final UploadService uploadService;
 
         @Transactional
         public AirsoftUnitPartResponse installPart(
@@ -418,8 +422,13 @@ public class AirsoftUnitPartService {
 
                 Map<UUID, String> barcodes = barcodesOf(rows.stream().map(AirsoftUnitPart::getId).toList());
 
+                // BE-44: each fitted item's photo, in one query
+                Map<UUID, UUID> photos = uploadService.latestAttachedIds(
+                                PartService.PHOTO_ATTACHED_TYPE,
+                                rows.stream().map(row -> row.getPart().getId()).distinct().toList());
+
                 return rows.stream()
-                                .map(row -> map(row, warningDays, barcodes.get(row.getId())))
+                                .map(row -> map(row, warningDays, barcodes.get(row.getId()), photos.get(row.getPart().getId())))
                                 .toList();
         }
 
@@ -446,13 +455,18 @@ public class AirsoftUnitPartService {
 
                 String barcode = item.getId() == null ? null : barcodesOf(List.of(item.getId())).get(item.getId());
 
-                return map(item, warningDays, barcode);
+                UUID photo = uploadService.latestAttachedIds(
+                                PartService.PHOTO_ATTACHED_TYPE,
+                                List.of(item.getPart().getId())).get(item.getPart().getId());
+
+                return map(item, warningDays, barcode, photo);
         }
 
         private AirsoftUnitPartResponse map(
                         AirsoftUnitPart item,
                         int warningDays,
-                        String barcode) {
+                        String barcode,
+                        UUID photoUploadId) {
 
                 Long usageDays = null;
                 String categoryName = null;
@@ -501,6 +515,7 @@ public class AirsoftUnitPartService {
                                 .daysLeft(fitted ? life.daysLeft() : null)
                                 .lifeStatus(fitted && life.status() != null ? life.status().name() : null)
                                 .barcode(barcode)
+                                .photoUploadId(photoUploadId)
                                 .partTypeId(partTypeId)
                                 .partTypeName(partTypeName)
                                 .brand(

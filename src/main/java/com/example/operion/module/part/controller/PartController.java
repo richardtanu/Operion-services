@@ -13,6 +13,7 @@ import com.example.operion.module.part.dto.LinkCatalogPartRequest;
 import com.example.operion.module.part.dto.PartResponse;
 import com.example.operion.module.part.dto.PartsByCategoryResponse;
 import com.example.operion.module.part.dto.RetirePartRequest;
+import com.example.operion.module.part.dto.SetPartPhotoRequest;
 import com.example.operion.module.part.dto.UpdateHqFlagsRequest;
 import com.example.operion.module.part.dto.UpdatePartRequest;
 import com.example.operion.module.part.service.PartService;
@@ -144,6 +145,20 @@ public class PartController {
                                 .success(true)
                                 .message("Catalog link updated")
                                 .data(service.linkToCatalog(partId, request))
+                                .build();
+        }
+
+        /** BE-44: set an item's photo from an upload made with purpose PART_PHOTO (Manager+ or an ADMIN). */
+        @PutMapping("/{partId}/photo")
+        public ApiResponse<PartResponse> setPhoto(
+                        @PathVariable UUID partId,
+                        @RequestBody SetPartPhotoRequest request) {
+
+                return ApiResponse
+                                .<PartResponse>builder()
+                                .success(true)
+                                .message("Photo set")
+                                .data(service.setPhoto(partId, request.getUploadId()))
                                 .build();
         }
 

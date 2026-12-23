@@ -2,6 +2,8 @@ package com.example.operion.module.upload.service;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -205,6 +207,26 @@ public class UploadService {
         return repository.findByAttachedTypeAndAttachedId(attachedType, attachedId).stream()
                 .map(Upload::getId)
                 .toList();
+    }
+
+    /**
+     * BE-44: for each record, its most recently attached upload's id (an item's
+     * current photo), in one query. Records with none are left out of the map.
+     */
+    public Map<UUID, UUID> latestAttachedIds(String attachedType, Collection<UUID> attachedIds) {
+
+        if (attachedIds.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<UUID, UUID> latest = new java.util.HashMap<>();
+
+        repository.findByAttachedTypeAndAttachedIdIn(attachedType, attachedIds).stream()
+                .sorted(Comparator.comparing(Upload::getAttachedAt,
+                        Comparator.nullsFirst(Comparator.naturalOrder())))
+                .forEach(upload -> latest.put(upload.getAttachedId(), upload.getId()));
+
+        return latest;
     }
 
     /**

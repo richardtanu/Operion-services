@@ -63,4 +63,7 @@ public class PartResponse {
 
   /** BE-28: HQ's price per unit for this item (its HQ catalog item's), Owner+ and HQ admins only. */
   private BigDecimal hqPrice;
+
+  /** BE-44: the item's photo (an upload; open it with GET /uploads/{id}). Null when none is set. */
+  private UUID photoUploadId;
 }
