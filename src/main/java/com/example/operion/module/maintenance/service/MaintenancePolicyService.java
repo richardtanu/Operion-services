@@ -28,7 +28,7 @@ public class MaintenancePolicyService {
   }
 
   /**
-   * BE-42: a given store's settings, or the defaults. For reads across the
+   * BE-43: a given store's settings, or the defaults. For reads across the
    * caller's tree, where a store's records follow that store's own settings
    * (like burn rate, BE-26), not the caller's.
    */

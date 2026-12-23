@@ -1,7 +1,7 @@
 package com.example.operion.module.maintenance.enums;
 
 /**
- * BE-42: where a fitted part stands against its expected lifespan, by age
+ * BE-43: where a fitted part stands against its expected lifespan, by age
  * alone. See {@link com.example.operion.module.maintenance.service.PartLifeRule}.
  * The condition a person records (WORN, FAILED…) is a separate field; the app
  * shows the worse of the two.

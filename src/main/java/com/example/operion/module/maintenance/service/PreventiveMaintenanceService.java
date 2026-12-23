@@ -326,7 +326,7 @@ public class PreventiveMaintenanceService {
              * Remaining lifespan
              */
 
-            // BE-42: the same rule the unit parts map shows (PartLifeRule).
+            // BE-43: the same rule the unit parts map shows (PartLifeRule).
             PartLifeRule.Result life = PartLifeRule.evaluate(
                     installed.getInstalledDate(),
                     LocalDate.now(),
