@@ -5,8 +5,11 @@ import com.example.operion.common.security.MaintenanceAccess;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -19,17 +22,21 @@ import com.example.operion.module.inventory.dto.StockAdjustmentRequest;
 import com.example.operion.module.inventory.enums.StockMovementType;
 import com.example.operion.module.inventory.enums.StockReferenceType;
 import com.example.operion.module.inventory.services.PartStockService;
+import com.example.operion.module.maintenance.service.MaintenancePolicyService;
+import com.example.operion.module.maintenance.service.PartLifeRule;
 import com.example.operion.module.part.entity.Part;
 import com.example.operion.module.part.repository.PartRepository;
 import com.example.operion.module.parthistory.entity.PartConditionHistory;
 import com.example.operion.module.parthistory.repository.PartConditionHistoryRepository;
 import com.example.operion.module.partinstance.entity.PartInstance;
+import com.example.operion.module.partinstance.repository.PartInstanceRepository;
 import com.example.operion.module.partinstance.service.PartInstanceService;
 import com.example.operion.module.serviceevent.entity.ServiceEvent;
 import com.example.operion.module.serviceevent.enums.ServiceEventType;
 import com.example.operion.module.serviceevent.repository.ServiceEventRepository;
 import com.example.operion.module.tenant.entity.Tenant;
 import com.example.operion.module.tenant.repository.TenantRepository;
+import com.example.operion.module.tenant.service.TenantHierarchyService;
 import com.example.operion.module.unitpart.dto.AirsoftUnitPartResponse;
 import com.example.operion.module.unitpart.dto.InstallPartRequest;
 import com.example.operion.module.unitpart.dto.ReplacePartRequest;
@@ -77,6 +84,12 @@ public class AirsoftUnitPartService {
         private final PartStockService stockAdjustmentRequest;
 
         private final PartInstanceService partInstanceService;
+
+        private final PartInstanceRepository partInstanceRepository;
+
+        private final TenantHierarchyService tenantHierarchyService;
+
+        private final MaintenancePolicyService maintenancePolicyService;
 
         @Transactional
         public AirsoftUnitPartResponse installPart(
@@ -368,19 +381,78 @@ public class AirsoftUnitPartService {
                 return map(saved);
         }
 
+        /**
+         * BE-42: the unit must be in the caller's tree (own store and the stores
+         * below it), like every other read since BE-26; before, any signed-in
+         * user with a unit's id could read its parts from any store.
+         */
         public List<AirsoftUnitPartResponse> getInstalledParts(UUID unitId) {
 
-                return repository
-                                .findByAirsoftUnitIdAndStatus(
-                                                unitId,
-                                                UnitPartStatus.INSTALLED)
-                                .stream()
-                                .map(this::map)
+                AirsoftUnit unit = findUnitInCallerTree(unitId);
+
+                return mapAll(
+                                repository.findByAirsoftUnitIdAndStatus(
+                                                unit.getId(),
+                                                UnitPartStatus.INSTALLED),
+                                unit);
+        }
+
+        /** Outside the caller's tree, or no such unit: 400 "Unit not found" either way, so ids can't be probed. */
+        private AirsoftUnit findUnitInCallerTree(UUID unitId) {
+
+                UUID callerTenantId = UUID.fromString(TenantContext.getTenantId());
+
+                return airsoftUnitRepository.findById(unitId)
+                                .filter(unit -> tenantHierarchyService
+                                                .getEffectiveTenantIds(callerTenantId)
+                                                .contains(unit.getTenant().getId()))
+                                .orElseThrow(() -> new RuntimeException("Unit not found"));
+        }
+
+        /** One unit's rows: its store's warning days read once, barcodes in one query. */
+        private List<AirsoftUnitPartResponse> mapAll(List<AirsoftUnitPart> rows, AirsoftUnit unit) {
+
+                int warningDays = maintenancePolicyService
+                                .getPolicyFor(unit.getTenant().getId())
+                                .getPartEndOfLifeWarningDays();
+
+                Map<UUID, String> barcodes = barcodesOf(rows.stream().map(AirsoftUnitPart::getId).toList());
+
+                return rows.stream()
+                                .map(row -> map(row, warningDays, barcodes.get(row.getId())))
                                 .toList();
         }
 
+        private Map<UUID, String> barcodesOf(Collection<UUID> unitPartIds) {
+
+                if (unitPartIds.isEmpty()) {
+                        return Map.of();
+                }
+
+                return partInstanceRepository.findByInstalledUnitPart_IdIn(unitPartIds)
+                                .stream()
+                                .collect(Collectors.toMap(
+                                                instance -> instance.getInstalledUnitPart().getId(),
+                                                PartInstance::getBarcode,
+                                                (first, second) -> first));
+        }
+
+        /** A single row, after a write: its own store's warning days and barcode. */
+        private AirsoftUnitPartResponse map(AirsoftUnitPart item) {
+
+                int warningDays = maintenancePolicyService
+                                .getPolicyFor(item.getTenant().getId())
+                                .getPartEndOfLifeWarningDays();
+
+                String barcode = item.getId() == null ? null : barcodesOf(List.of(item.getId())).get(item.getId());
+
+                return map(item, warningDays, barcode);
+        }
+
         private AirsoftUnitPartResponse map(
-                        AirsoftUnitPart item) {
+                        AirsoftUnitPart item,
+                        int warningDays,
+                        String barcode) {
 
                 Long usageDays = null;
                 String categoryName = null;
@@ -408,10 +480,27 @@ public class AirsoftUnitPartService {
                                         item.getRemovedDate());
                 }
 
+                // BE-42: age against the expected lifespan. A fitted part is
+                // measured to today; one taken off only gets its days on the
+                // unit (its status then would say nothing about the unit).
+                boolean fitted = item.getStatus() == UnitPartStatus.INSTALLED;
+
+                PartLifeRule.Result life = PartLifeRule.evaluate(
+                                item.getInstalledDate(),
+                                fitted ? LocalDate.now() : item.getRemovedDate(),
+                                item.getPart().getExpectedLifespanDays(),
+                                warningDays);
+
                 return AirsoftUnitPartResponse.builder()
                                 .airsoftUnitPartId(item.getId())
                                 .unitName(item.getAirsoftUnit().getName())
+                                .partId(item.getPart().getId())
                                 .partName(item.getPart().getName())
+                                .expectedLifespanDays(item.getPart().getExpectedLifespanDays())
+                                .daysOnUnit(life.daysOnUnit())
+                                .daysLeft(fitted ? life.daysLeft() : null)
+                                .lifeStatus(fitted && life.status() != null ? life.status().name() : null)
+                                .barcode(barcode)
                                 .partTypeId(partTypeId)
                                 .partTypeName(partTypeName)
                                 .brand(
@@ -437,14 +526,15 @@ public class AirsoftUnitPartService {
                                 .build();
         }
 
+        /** BE-42: inside the caller's tree, like {@link #getInstalledParts}. */
         public List<AirsoftUnitPartResponse> getHistory(UUID unitId) {
 
-                return repository
-                                .findByAirsoftUnitIdOrderByInstalledDateDesc(
-                                                unitId)
-                                .stream()
-                                .map(this::map)
-                                .toList();
+                AirsoftUnit unit = findUnitInCallerTree(unitId);
+
+                return mapAll(
+                                repository.findByAirsoftUnitIdOrderByInstalledDateDesc(
+                                                unit.getId()),
+                                unit);
         }
 
         public AirsoftUnitPartResponse updateCondition(

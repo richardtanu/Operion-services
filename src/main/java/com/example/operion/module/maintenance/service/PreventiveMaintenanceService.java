@@ -326,17 +326,18 @@ public class PreventiveMaintenanceService {
              * Remaining lifespan
              */
 
-            if (installed.getInstalledDate() != null &&
-                    installed.getPart().getExpectedLifespanDays() != null) {
+            // BE-42: the same rule the unit parts map shows (PartLifeRule).
+            PartLifeRule.Result life = PartLifeRule.evaluate(
+                    installed.getInstalledDate(),
+                    LocalDate.now(),
+                    installed.getPart().getExpectedLifespanDays(),
+                    policy.getPartEndOfLifeWarningDays());
 
-                long usedDays = java.time.temporal.ChronoUnit.DAYS.between(
-                        installed.getInstalledDate(),
-                        LocalDate.now());
+            if (life.daysLeft() != null) {
 
-                long remainingDays = installed.getPart().getExpectedLifespanDays()
-                        - usedDays;
+                long remainingDays = life.daysLeft();
 
-                if (remainingDays <= policy.getPartEndOfLifeWarningDays()) {
+                if (life.dueSoonOrWorse()) {
 
                     addRecommendation(
                             result,

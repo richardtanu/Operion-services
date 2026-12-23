@@ -166,6 +166,12 @@ Each divergence is a signal. One mutable qty column destroys all of them.
 
 **Still open:** lead time is unmodelled (spec §7.1); seeding `manualDailyUsage` from the spreadsheet (§7.4) is a one-time data task, not code.
 
+### Units and their parts (BE-42)
+
+- **Reads are tree-contained:** `GET /unit-parts/{unitId}` and `/unit-parts/history/{unitId}` need the unit in the caller's store or below (else 400 "Unit not found", same for a made-up id). Before BE-42 they had no store check at all. `GET /airsoft-units` lists the tree, with each unit's store; `GET /airsoft-units/{id}/overview` is still own store only.
+- **One age rule, `PartLifeRule`** (like `LowStockRule` for "low"): no lifespan → `NO_LIFESPAN`, never good; days left ≤ 0 → `REPLACE`; ≤ the **unit's own store's** `partEndOfLifeWarningDays` (default 30) → `DUE_SOON`; else `GOOD`. `PreventiveMaintenanceService` and every unit-part row (`lifeStatus`, `daysOnUnit`, `daysLeft`) read it; don't add a second check. `lifeStatus` is age only; `condition` is what a person recorded; the app shows the worse.
+- **The part type is the position:** one fitted part per type per unit (`installPart`); no position column, no assembly link, no unit/part photos yet (see BE-42's answers for the proposed `parent_unit_part_id`). A `Part` (stock row) can be fitted on only one unit at a time, system-wide.
+
 ### Segregation of duties — two rules, different exemptions
 
 Do not collapse these into one helper.

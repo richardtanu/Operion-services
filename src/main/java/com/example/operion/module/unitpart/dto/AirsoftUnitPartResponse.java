@@ -43,4 +43,28 @@ public class AirsoftUnitPartResponse {
   private String condition;
 
   private String technicianAssessment;
+
+  // ---- BE-42: the unit parts map ----
+
+  /** The item (stock row) fitted; airsoftUnitPartId is the fitting. */
+  private UUID partId;
+
+  /** The item's expected lifespan in days; null when none is set. */
+  private Integer expectedLifespanDays;
+
+  /** Install date to today (fitted) or to the removal date (taken off). */
+  private Long daysOnUnit;
+
+  /** Expected lifespan minus days on the unit; negative when past it. Fitted parts with a lifespan only. */
+  private Long daysLeft;
+
+  /**
+   * PartLifeRule, with the unit's own store's partEndOfLifeWarningDays:
+   * NO_LIFESPAN, GOOD, DUE_SOON or REPLACE. By age alone; {@code condition}
+   * is what a person recorded. Fitted parts only, else null.
+   */
+  private String lifeStatus;
+
+  /** The barcode of the scanned piece fitted here, when one was linked. */
+  private String barcode;
 }
