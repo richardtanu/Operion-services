@@ -69,6 +69,9 @@ public class AirsoftUnitService {
                 .model(unit.getModel())
                 .type(unit.getType())
                 .status(unit.getStatus().name())
+                .tenantId(unit.getTenant().getId())
+                .tenantName(unit.getTenant().getName())
+                .healthScore(unit.getHealthScore())
                 .build();
     }
 }

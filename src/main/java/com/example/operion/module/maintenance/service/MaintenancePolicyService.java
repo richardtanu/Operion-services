@@ -23,8 +23,16 @@ public class MaintenancePolicyService {
    */
   public MaintenancePolicy getCurrentPolicy() {
 
-    UUID tenantId = UUID.fromString(
-        TenantContext.getTenantId());
+    return getPolicyFor(UUID.fromString(
+        TenantContext.getTenantId()));
+  }
+
+  /**
+   * BE-42: a given store's settings, or the defaults. For reads across the
+   * caller's tree, where a store's records follow that store's own settings
+   * (like burn rate, BE-26), not the caller's.
+   */
+  public MaintenancePolicy getPolicyFor(UUID tenantId) {
 
     return repository.findByTenantId(tenantId)
         .orElseGet(() -> MaintenancePolicy.builder().build());

@@ -24,4 +24,11 @@ public class AirsoftUnitResponse {
   private String type;
 
   private String status;
+
+  /** BE-42: which store the unit belongs to, like every list row since BE-26. */
+  private UUID tenantId;
+
+  private String tenantName;
+
+  private Integer healthScore;
 }

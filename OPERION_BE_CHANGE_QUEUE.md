@@ -24,7 +24,7 @@ for a store). **BE-15 open, 16 Oct 2026** (PR cancel: who, reason, notification)
 **BE-22 done, 22 Oct 2026** (automatic status changes name what triggered them).
 **BE-19 done, 23 Oct 2026** (expense claims, paid by store or me). **BE-23 open** (file uploads on Cloudflare R2). **BE-30 done, 29 Oct 2026** (uploads without R2: files on this server's disk for local testing). **BE-24 done, 22 Oct 2026** (store approval alerts stay in the store; HQ not told).
 **BE-19 ready to build, 23 Oct 2026** (screen record PROC-10 written). **Module 2 inventory complete, 23 Oct 2026** (`screens/02-inventory-stock.md`): **BE-25 open** (who changes stock and item data), **BE-26 done, 23 Oct 2026** (store on every inventory row, item history, consumables in "used today"), **BE-27 done, 23 Oct 2026** (one definition of "low"; tell the Store Manager).
-**BE-25 done, 23 Oct 2026** (who changes stock and item data). **BE-28 done, 23 Oct 2026** (HQ sets the price of what it sells; stores stop typing it). **BE-25 grows, 23 Oct 2026** (a Store Manager may link their own item to HQ's catalog; only HQ changes or removes a link). **BE-29 open, 23 Oct 2026** (one category list, owned by HQ; build before go-live). **BE-29 done, 30 Oct 2026** (one list at the root; only HQ admins change it; V16 moved every store item onto HQ's rows). Every queued task is now done. **BE-31 done, 30 Oct 2026** (an Admin grants scope only up to their own stored scope, never to themself). **BE-32 done, 30 Oct 2026** (anyone signed in changes their own password: `PATCH /auth/password`). **BE-33 done, 30 Oct 2026** (switch off a user who has left: out at once, not counted, no alerts; `GET /users`). **BE-34 done, 30 Oct 2026** (a store's Owner manages the store's own people, up to Manager). **BE-35 done, 30 Oct 2026** ("low" if either rule says so: the minimum counts with usage data too). Defaults confirmed 30 Oct: the PRA-created alert stays with the store's Procurement staff (HQ reads every store's limits), and BE-19's receipt rule and one "other expenses" line stand. **BE-36 done, 30 Oct 2026** (reset a forgotten password; the person must change it; a change or reset signs out older sessions; 8+ characters for new users). **BE-37 done, 30 Oct 2026** (maintenance needs a Manager or a Technician; no token answers 401). **BE-38 done, 30 Oct 2026** (store settings: the Owner sets target days and maintenance thresholds; a store without settings uses the defaults). **BE-39 done, 30 Oct 2026** (a purchase's receipt as photos, seen by Owner+ and the buyer). BE-37's rule confirmed 30 Oct. **BE-40 done, 30 Oct 2026** (a purchase paid with your own money needs a receipt photo; a store can open a photo HQ attached for it). **BE-41 done, 30 Oct 2026** (Accounting reads every amount the Owner reads and acts on none; `GET /procurement/cashflow` lists money out by the day it moved).
+**BE-25 done, 23 Oct 2026** (who changes stock and item data). **BE-28 done, 23 Oct 2026** (HQ sets the price of what it sells; stores stop typing it). **BE-25 grows, 23 Oct 2026** (a Store Manager may link their own item to HQ's catalog; only HQ changes or removes a link). **BE-29 open, 23 Oct 2026** (one category list, owned by HQ; build before go-live). **BE-29 done, 30 Oct 2026** (one list at the root; only HQ admins change it; V16 moved every store item onto HQ's rows). Every queued task is now done. **BE-31 done, 30 Oct 2026** (an Admin grants scope only up to their own stored scope, never to themself). **BE-32 done, 30 Oct 2026** (anyone signed in changes their own password: `PATCH /auth/password`). **BE-33 done, 30 Oct 2026** (switch off a user who has left: out at once, not counted, no alerts; `GET /users`). **BE-34 done, 30 Oct 2026** (a store's Owner manages the store's own people, up to Manager). **BE-35 done, 30 Oct 2026** ("low" if either rule says so: the minimum counts with usage data too). Defaults confirmed 30 Oct: the PRA-created alert stays with the store's Procurement staff (HQ reads every store's limits), and BE-19's receipt rule and one "other expenses" line stand. **BE-36 done, 30 Oct 2026** (reset a forgotten password; the person must change it; a change or reset signs out older sessions; 8+ characters for new users). **BE-37 done, 30 Oct 2026** (maintenance needs a Manager or a Technician; no token answers 401). **BE-38 done, 30 Oct 2026** (store settings: the Owner sets target days and maintenance thresholds; a store without settings uses the defaults). **BE-39 done, 30 Oct 2026** (a purchase's receipt as photos, seen by Owner+ and the buyer). BE-37's rule confirmed 30 Oct. **BE-40 done, 30 Oct 2026** (a purchase paid with your own money needs a receipt photo; a store can open a photo HQ attached for it). **BE-41 done, 30 Oct 2026** (Accounting reads every amount the Owner reads and acts on none; `GET /procurement/cashflow` lists money out by the day it moved). **BE-42 done, 23 Dec 2026** (a unit's parts are read only inside the caller's tree; each fitted part says its days on the unit, days left and life status by one shared rule, for the unit parts map).
 
 ---
 
@@ -3411,3 +3411,96 @@ list endpoint).
   than 1 (rule 2). Any parameter whose neutral value is 1 or 0 must be varied (rule 6).
 - Update `CLAUDE.md` when a task closes a gap it describes. Stale content there propagates
   directly into code.
+
+---
+
+## BE-42 — A unit's parts for the parts map: read in your tree, with each part's life
+
+**Status: DONE, 23 Dec 2026** (see end of entry). The product owner's brief for the unit
+parts map (`operion-mobile/operion-unit-parts-map/BRIEF.md`, a read-only map of a unit's
+fitted parts for the February 2027 demo) asked five backend questions; this task is the one
+backend change the read-only version needs. Approved with the plan on 23 Dec ("execute").
+
+### Why
+
+`[C]` `GET /unit-parts/{unitId}` and `GET /unit-parts/history/{unitId}` looked rows up
+by unit id alone (`findByAirsoftUnitIdAndStatus`, `findByAirsoftUnitIdOrderByInstalledDateDesc`):
+anyone signed in, from any store or root, could read any unit's parts if they had its id.
+Every other read has been tree-contained since BE-26.
+
+`[C]` The response couldn't drive a map: no item id (only the fitting's), no expected
+lifespan, and `usageDays` only once a part was taken off, so nothing said how long a fitted
+part had been on the unit or how much life it had left. The age rule existed only inside
+`PreventiveMaintenanceService`'s recommendations (`remaining <= partEndOfLifeWarningDays`
+→ approaching, `<= 0` → exceeded), so a second copy in the app would drift from it.
+
+### Task
+
+1. **Both unit-part reads are tree-contained.** The unit must belong to the caller's store
+   or a store below it; otherwise, or for an id that doesn't exist, 400 "Unit not found",
+   the same answer either way (BE-14's rule, so other roots' ids can't be probed). HQ reads
+   a store's unit; a store can't read HQ's or a sibling's.
+2. **One age rule, `PartLifeRule`** (`module/maintenance/service`), like `LowStockRule`:
+   days on the unit = install date to today (to the removal date for a part taken off);
+   no expected lifespan → `NO_LIFESPAN` (never "good"); days left `<= 0` → `REPLACE`;
+   days left `<=` the store's `partEndOfLifeWarningDays` (default 30) → `DUE_SOON`;
+   otherwise `GOOD`. `PreventiveMaintenanceService` now reads it, with the same
+   recommendations as before. The brief's "over 85% of expected life" was a placeholder
+   for exactly this rule, so the 85% was not built.
+3. **New fields on every unit-part row** (`AirsoftUnitPartResponse`): `partId`,
+   `expectedLifespanDays`, `daysOnUnit`, `daysLeft` (fitted parts with a lifespan),
+   `lifeStatus` (fitted parts only, by the **unit's own store's** warning days, not the
+   caller's, as burn rate does since BE-26) and `barcode` (the scanned piece fitted, when
+   one was linked; one query per list). `usageDays` stays as it was.
+   `lifeStatus` is by age alone; `condition` is still what a person recorded (WORN,
+   FAILED…). The app shows the worse of the two; the server doesn't merge them, so each
+   field keeps one meaning.
+4. **Unit list rows say which store** (`AirsoftUnitResponse`): `tenantId`, `tenantName`,
+   plus `healthScore`, as every list row has since BE-26.
+
+No migration: nothing stored changes.
+
+### Answers to the brief's questions (23 Dec 2026)
+
+- `[C][V]` The tables and `parts.expected_lifespan_days` exist. Also an unused
+  `airsoft_models` table (no entity, 0 rows) referenced by `airsoft_units.model_id`.
+- `[C][V]` No position column. The part type acts as the position: one fitted part per
+  type per unit (`installPart`). The local AK has two Hop-up Buckings fitted anyway `[V]`.
+- `[C][V]` No link to a containing assembly. Proposed for later (writes):
+  `parent_unit_part_id`, moving an assembly closing and reopening its rows with a
+  `previous_unit_part_id` so history follows the parts. The read-only map takes assembly
+  membership from the app's per-platform layout instead.
+- `[C]` Endpoints existed but needed this task (above).
+  `GET /airsoft-units/{id}/overview` is still the caller's own store only
+  (`findByIdAndTenantId`); the app doesn't use it for the map.
+- `[C][V]` No image storage for unit, part or assembly photos: `UploadPurpose` knows only
+  receipt and goods photos. Adding purposes is Java-only (no CHECK on the column).
+
+### Tests
+
+`PartLifeRuleTest` (warning days 45, lifespan 365, rule 6): 46 left good, 45 and 1 due
+soon, 0 and −12 replace, no lifespan never good, no install date says nothing, 0 warning
+days good until the last day. `AirsoftUnitPartServiceTest`: a unit in another root and a
+made-up id both "Unit not found" on both reads; a fitted spring 200 days into 240 is
+`DUE_SOON` at the store's 45 warning days (it would be good at the default 30), with its
+part id, lifespan and barcode; a removed part gets its days on the unit and no status.
+`MaintenanceAccessTest` still passes (fitting a part goes through the same mapper).
+`[V]` locally on 23 Dec: the AK 47 AEG's 20 fitted parts carry the new fields (M110 Spring
+19 days left → DUE_SOON; Karet Hop-up 37 days past → REPLACE; the FAILED cylinder and nozzle
+are GOOD by age, which is why the app shows the worse of the two); a FRANCHISE_HQ Owner gets
+400 "Unit not found" for BLITZ_BDG's unit on both reads, a made-up id the same, no token 401.
+
+### Client follow-up (mobile repo)
+
+The unit parts map (read-only): a Units list and a unit page with the photo, pins and lines,
+External / Internal, and the gearbox opened as a second view. Pin colour = the worse of
+`lifeStatus` and the recorded condition (FAILED → Replace, WORN → Due soon).
+
+### What was done
+
+All four items, as written. `PartLifeRule` + enum `PartLifeStatus`;
+`MaintenancePolicyService.getPolicyFor(tenantId)` (`getCurrentPolicy` delegates to it);
+`AirsoftUnitPartService` — `findUnitInCallerTree`, `mapAll` (the store's warning days
+once, barcodes in one query, `PartInstanceRepository.findByInstalledUnitPart_IdIn`), the
+mapper's new fields (writes map a single row the same way); `AirsoftUnitService` list
+rows; `PreventiveMaintenanceService` reads the rule.

@@ -25,6 +25,9 @@ public interface PartInstanceRepository extends JpaRepository<PartInstance, UUID
     @Query("select pi from PartInstance pi where pi.tenant.id in :tenantIds")
     List<PartInstance> findByTenantIdIn(@Param("tenantIds") List<UUID> tenantIds);
 
+    /** BE-42: the scanned pieces fitted on these unit-part rows (their barcodes). */
+    List<PartInstance> findByInstalledUnitPart_IdIn(java.util.Collection<UUID> unitPartIds);
+
     /**
      * Burn rate (operion-burn-rate-spec.md §2, §6.1): takes per part within
      * the window, for the whole catalog in one grouped query — not a
