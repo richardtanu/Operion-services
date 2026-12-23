@@ -67,4 +67,7 @@ public class AirsoftUnitPartResponse {
 
   /** The barcode of the scanned piece fitted here, when one was linked. */
   private String barcode;
+
+  /** BE-44: the fitted item's photo (an upload; open it with GET /uploads/{id}). Null when none is set. */
+  private UUID photoUploadId;
 }

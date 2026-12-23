@@ -1,6 +1,7 @@
 package com.example.operion.module.upload.repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,6 +19,9 @@ public interface UploadRepository extends JpaRepository<Upload, UUID> {
     Optional<Upload> findByIdAndTenantIdIn(UUID id, List<UUID> tenantIds);
 
     List<Upload> findByAttachedTypeAndAttachedId(String attachedType, UUID attachedId);
+
+    /** BE-44: the uploads attached to many records at once (each item's photos, for a list). */
+    List<Upload> findByAttachedTypeAndAttachedIdIn(String attachedType, Collection<UUID> attachedIds);
 
     List<Upload> findByAttachedTypeIsNullAndCreatedAtBefore(LocalDateTime cutoff);
 

@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -41,6 +43,7 @@ import com.example.operion.module.unitpart.dto.AirsoftUnitPartResponse;
 import com.example.operion.module.unitpart.entity.AirsoftUnitPart;
 import com.example.operion.module.unitpart.enums.UnitPartStatus;
 import com.example.operion.module.unitpart.repository.AirsoftUnitPartRepository;
+import com.example.operion.module.upload.service.UploadService;
 import com.example.operion.module.workorder.repository.WorkOrderRepository;
 import com.example.operion.module.workorder.service.WorkOrderService;
 
@@ -75,6 +78,8 @@ class AirsoftUnitPartServiceTest {
   private TenantHierarchyService tenantHierarchyService;
   @Mock
   private MaintenancePolicyService maintenancePolicyService;
+  @Mock
+  private UploadService uploadService;
 
   @InjectMocks
   private AirsoftUnitPartService service;
@@ -183,6 +188,8 @@ class AirsoftUnitPartServiceTest {
     when(repository.findByAirsoftUnitIdAndStatus(unitId, UnitPartStatus.INSTALLED)).thenReturn(List.of(row));
     when(partInstanceRepository.findByInstalledUnitPart_IdIn(anyCollection()))
         .thenReturn(List.of(PartInstance.builder().barcode("SPR-000123").installedUnitPart(row).build()));
+    UUID photoId = UUID.randomUUID();
+    when(uploadService.latestAttachedIds(eq("PART"), anyCollection())).thenReturn(Map.of(partId, photoId));
 
     AirsoftUnitPartResponse r = service.getInstalledParts(unitId).get(0);
 
@@ -192,6 +199,7 @@ class AirsoftUnitPartServiceTest {
     assertEquals(40L, r.getDaysLeft());
     assertEquals("DUE_SOON", r.getLifeStatus());
     assertEquals("SPR-000123", r.getBarcode());
+    assertEquals(photoId, r.getPhotoUploadId()); // BE-44: the item's photo
   }
 
   @Test
@@ -215,5 +223,6 @@ class AirsoftUnitPartServiceTest {
     assertNull(r.getDaysLeft());
     assertNull(r.getLifeStatus());
     assertNull(r.getBarcode());
+    assertNull(r.getPhotoUploadId());
   }
 }

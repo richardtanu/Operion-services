@@ -3509,3 +3509,74 @@ All four items, as written. `PartLifeRule` + enum `PartLifeStatus`;
 once, barcodes in one query, `PartInstanceRepository.findByInstalledUnitPart_IdIn`), the
 mapper's new fields (writes map a single row the same way); `AirsoftUnitService` list
 rows; `PreventiveMaintenanceService` reads the rule.
+
+## BE-44 — A photo on each item, shown on the unit parts map
+
+**Status: DONE, 24 Dec 2026** (see end of entry). Approved 23 Dec ("yes. execute") together
+with loading the product owner's KJW Hi-Capa photos as test data.
+
+### Why
+
+`[C]` BE-43's answers: no image storage for unit, part or assembly photos;
+`UploadPurpose` knew only receipt and goods photos. The brief's map panel and photo boxes
+showed "No photo". The product owner sent 12 photos of a Hi-Capa's upper parts to use in
+the app.
+
+### Task
+
+1. **New purpose `PART_PHOTO`.** `[V]` `uploads.purpose` is varchar(50) with no CHECK
+   (CLAUDE.md rule 3), so no migration.
+2. **`PUT /parts/{partId}/photo { uploadId }`** — the store's MANAGER+ or an ADMIN (the same
+   rule as editing an item), the caller's own store's item (else 400 "Part not found",
+   nothing attached). Attaches the upload as (`"PART"`, item id) with BE-23's checks
+   (uploader, purpose, unattached). Not an image → 400 "An item's photo must be an image:
+   JPEG, PNG or WebP", rolled back so the upload stays unattached and is swept.
+3. **The photo is per item, the latest attached wins.** `photoUploadId` on `PartResponse`
+   (list, grouped list, single) and on every unit-part row. One query per list
+   (`UploadRepository.findByAttachedTypeAndAttachedIdIn`). An old photo isn't deleted: it
+   stays attached and viewable by id, just no longer shown.
+
+No change to who can view: `GET /uploads/{id}` already allows the uploader's store and
+the stores above it once attached.
+
+### Tests
+
+`PartServicePhotoTest`: a Manager sets the store's item photo and the item returns it; a
+PDF is refused with the message; another store's item is "Part not found" and nothing is
+attached; a Supervisor gets access denied; an item without a photo says null.
+`AirsoftUnitPartServiceTest`: a fitted part carries its item's photo; a removed part
+without one says null. Full suite 236 tests, 0 failures.
+`[V]` locally on 24 Dec (on a test instance with the shared database): the KJW Hi-Capa
+MKM00227's 12 photographed items each got their photo; `GET /unit-parts/{unitId}` returns
+`photoUploadId` on those 12 of 21 fitted parts and `GET /parts` on the same 12 items;
+`GET /uploads/{id}` gives a link that serves the JPEG (200, image/jpeg); a FRANCHISE_HQ
+owner and an OUTLET_2 user get 400 "Upload not found"; a PDF set as a photo gets the 400.
+Found and fixed while checking: the first version mapped the item after `attach`, whose
+`@Modifying(clearAutomatically = true)` had detached it, so reading its category threw
+"Could not initialize proxy … no session". It now reads the item again.
+
+### Test data loaded the same day (local database only)
+
+- 9 part types for GBB pistols added to HQ Bandung's catalog by SQL with the product
+  owner's approval (only an HQ catalog admin may add them, BE-29, and the only such account
+  is the product owner's own): External Mechanical — Front Sight, Rear Sight, Hop-up Arm;
+  Internal Mechanical — Nozzle Return Spring, Hammer, Hammer Spring, Sear, Valve Knocker;
+  Magazine — GBB Pistol Magazine.
+- Unit "KJW Hi-Capa" (serial MKM00227, model KP-05, GBB) at Blitz Tactical with 21 fitted
+  parts through the API: 14 upper parts from the photos (brands: blowback housing Kung Fu
+  CNC, nozzle EDGE, nozzle return spring custom made, outer barrel Tokyo Marui ABS) and 7
+  lower parts mocked from the KP-05 manual (hammer and sear EnC). Fitted dates and
+  lifespans are mock. The 567 LOW_STOCK alerts the fittings raised were deleted.
+
+### Client follow-up (mobile repo)
+
+Show the item's photo in the map's photo boxes, the part panel, and the parts list (which
+becomes tappable, opening a part's details under its row; a model with no map lists every
+part, most urgent first).
+
+### What was done
+
+All three items, as written. `UploadPurpose.PART_PHOTO`; `UploadService.latestAttachedIds`;
+`PartService.setPhoto` + `PartController` `PUT /{partId}/photo` (`SetPartPhotoRequest`);
+`photoUploadId` on `PartResponse` and `AirsoftUnitPartResponse`
+(`AirsoftUnitPartService.mapAll` batches it).

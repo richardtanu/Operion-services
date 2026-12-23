@@ -14,5 +14,7 @@ public enum UploadPurpose {
     /** BE-19: receipt for a non-stock expense claim. */
     EXPENSE_RECEIPT,
     /** BE-39: marketplace receipt for a Realisasi (the free-text attachments field stays, for links). */
-    PURCHASE_RECEIPT
+    PURCHASE_RECEIPT,
+    /** BE-44: an item's photo (the brief's one per part in the catalogue); the latest attached is the one shown. */
+    PART_PHOTO
 }
