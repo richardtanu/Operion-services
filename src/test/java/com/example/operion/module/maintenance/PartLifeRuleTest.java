@@ -13,7 +13,7 @@ import com.example.operion.module.maintenance.enums.PartLifeStatus;
 import com.example.operion.module.maintenance.service.PartLifeRule;
 
 /**
- * BE-42. Warning days 45, not the default 30, and a lifespan that isn't a round
+ * BE-43. Warning days 45, not the default 30, and a lifespan that isn't a round
  * number (CLAUDE.md rule 6): with the default, a rule reading the wrong
  * setting would pass too.
  */

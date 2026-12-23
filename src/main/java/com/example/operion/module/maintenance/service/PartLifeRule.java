@@ -6,7 +6,7 @@ import java.time.temporal.ChronoUnit;
 import com.example.operion.module.maintenance.enums.PartLifeStatus;
 
 /**
- * BE-42 (23 Dec 2026): the one definition of how worn a fitted part is by age,
+ * BE-43 (23 Dec 2026): the one definition of how worn a fitted part is by age,
  * like {@code LowStockRule} is for "low". Before, the rule lived only inside
  * {@link PreventiveMaintenanceService}'s recommendations; the unit parts map
  * needs the same answer, so both read it from here.

@@ -382,7 +382,7 @@ public class AirsoftUnitPartService {
         }
 
         /**
-         * BE-42: the unit must be in the caller's tree (own store and the stores
+         * BE-43: the unit must be in the caller's tree (own store and the stores
          * below it), like every other read since BE-26; before, any signed-in
          * user with a unit's id could read its parts from any store.
          */
@@ -480,7 +480,7 @@ public class AirsoftUnitPartService {
                                         item.getRemovedDate());
                 }
 
-                // BE-42: age against the expected lifespan. A fitted part is
+                // BE-43: age against the expected lifespan. A fitted part is
                 // measured to today; one taken off only gets its days on the
                 // unit (its status then would say nothing about the unit).
                 boolean fitted = item.getStatus() == UnitPartStatus.INSTALLED;
@@ -526,7 +526,7 @@ public class AirsoftUnitPartService {
                                 .build();
         }
 
-        /** BE-42: inside the caller's tree, like {@link #getInstalledParts}. */
+        /** BE-43: inside the caller's tree, like {@link #getInstalledParts}. */
         public List<AirsoftUnitPartResponse> getHistory(UUID unitId) {
 
                 AirsoftUnit unit = findUnitInCallerTree(unitId);
