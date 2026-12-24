@@ -1,7 +1,11 @@
-# Render's free plan puts the SIT server to sleep after 15 minutes without a
-# request, and waking it takes a minute or more. This asks it something every
-# 10 minutes so it stays awake (one always-on service fits in Render's 750
-# free hours a month).
+# Keeps SIT's two free services from going to sleep:
+# - Render puts the server to sleep after 15 minutes without a request, and
+#   waking it takes a minute or more (one always-on service fits in Render's
+#   750 free hours a month);
+# - Supabase pauses a free project after a week without database activity.
+# Every 10 minutes this tries to sign in with an address no account has: the
+# server looks it up in the database, so both stay awake. The answer is
+# "Invalid credentials", as expected.
 #
 # It does nothing until the repository variable SIT_BACKEND_URL is set
 # (GitHub: Settings > Secrets and variables > Actions > Variables), for
@@ -20,6 +24,9 @@ jobs:
     if: ${{ vars.SIT_BACKEND_URL != '' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Ask the SIT server something
-        # Any answer counts, a 401 "Sign in first" included.
-        run: curl -s -o /dev/null -w "%{http_code}\n" --max-time 150 "${{ vars.SIT_BACKEND_URL }}/auth/me" || true
+      - name: Ask the SIT server something that reaches the database
+        run: >-
+          curl -s -o /dev/null -w "%{http_code}\n" --max-time 150
+          -H "Content-Type: application/json"
+          -d '{"email":"keep-awake@ping.invalid","password":"not-a-password"}'
+          "${{ vars.SIT_BACKEND_URL }}/auth/login" || true
