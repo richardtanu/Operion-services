@@ -39,3 +39,7 @@ build/
 
 ### BE-30: local upload storage (UPLOAD_STORAGE=local) ###
 /local-uploads/
+
+### SIT seed working files (README, "SIT on Render and Supabase") ###
+/operion-copy.dump
+/sit-seed.sql

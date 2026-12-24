@@ -1,0 +1,25 @@
+# Render's free plan puts the SIT server to sleep after 15 minutes without a
+# request, and waking it takes a minute or more. This asks it something every
+# 10 minutes so it stays awake (one always-on service fits in Render's 750
+# free hours a month).
+#
+# It does nothing until the repository variable SIT_BACKEND_URL is set
+# (GitHub: Settings > Secrets and variables > Actions > Variables), for
+# example https://operion-sit.onrender.com. GitHub can run a scheduled job a
+# few minutes late, so the server may still nap now and then.
+
+name: Keep the SIT server awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: ${{ vars.SIT_BACKEND_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the SIT server something
+        # Any answer counts, a 401 "Sign in first" included.
+        run: curl -s -o /dev/null -w "%{http_code}\n" --max-time 150 "${{ vars.SIT_BACKEND_URL }}/auth/me" || true
