@@ -76,8 +76,14 @@ or runs this repo.
 
 Supabase only hosts the database: it can't run a Java server, so the server runs on Render.
 Render's free plan sleeps after 15 minutes without a request and takes a minute or more to
-wake. `.github/workflows/keep-sit-awake.yml` asks it something every 10 minutes once the
-repository variable `SIT_BACKEND_URL` is set.
+wake, and Supabase pauses a free project after a week without database activity (it had,
+before 25 Dec: a paused project's address doesn't even resolve).
+`.github/workflows/keep-sit-awake.yml` keeps both awake once the repository variable
+`SIT_BACKEND_URL` is set: every 10 minutes it tries to sign in with an address no account
+has, which makes the server look it up in the database.
+
+Put the Supabase project in **Singapore**, like the Render server: every database query
+crosses between the two, and a page makes several.
 
 **1. Supabase.** In the project, open **Connect** and copy the **Session pooler** details
 (host `aws-…-<region>.pooler.supabase.com`, port 5432, user `postgres.<project ref>`). Use
