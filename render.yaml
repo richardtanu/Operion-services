@@ -1,0 +1,59 @@
+# SIT environment on Render's free plan (Render Blueprint). The database is on
+# Supabase, photos on Cloudflare R2. Railway stays the main host: nothing here
+# changes how Railway builds or runs this repo.
+#
+# Values marked "sync: false" are secrets Render asks for when the Blueprint is
+# created; they are never written in this file. See README.md, "SIT on Render
+# and Supabase".
+
+services:
+  - type: web
+    name: operion-sit
+    runtime: docker
+    plan: free
+    region: singapore
+    # deploys every push to main (Render's default)
+    branch: main
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    envVars:
+      # Supabase, through its session pooler (Render has no IPv6, and
+      # Supabase's direct address is IPv6 only), for example
+      # jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require
+      - key: DB_URL
+        sync: false
+      # postgres.<project ref>
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Supabase's free session pooler allows 15 connections; a redeploy runs
+      # the old and new server side by side for a moment.
+      - key: DB_POOL_SIZE
+        value: "5"
+      # 44 random characters, made by Render once and kept; changing it signs
+      # everybody out.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: UPLOAD_STORAGE
+        value: r2
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      # Every store is on Jakarta time (decision #36): months and order dates.
+      - key: TZ
+        value: Asia/Jakarta
+      # Every SQL statement in the log is useful locally, noise on a server.
+      - key: SPRING_JPA_SHOW_SQL
+        value: "false"
+      # Optional, once: the HQ super admin's first password. Remove both
+      # after the first sign-in.
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
